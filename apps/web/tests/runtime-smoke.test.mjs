@@ -21,6 +21,7 @@ test("production app serves the access gate, Beacon workspace, CSS and matching 
       REVIEW_SESSION_SECRET: "NOT_A_REAL_SESSION_SECRET_RUNTIME_TEST_ONLY",
       DEEPSEEK_API_KEY: "", OPENAI_API_KEY: "",
       RESEARCH_APP_ORIGIN: origin,
+      REVIEW_ACCESS_MODE: "code",
       REVIEW_ACCESS_DEADLINE: "2099-01-01T00:00:00Z",
     },
   });
@@ -127,8 +128,8 @@ test("production app serves the access gate, Beacon workspace, CSS and matching 
   }
 });
 
-test("competition open mode skips the code form and transparently authorizes the research API", { timeout: 60000 }, async () => {
-  const port = 4324;
+async function checkPublicRuntime(signingConfigured) {
+  const port = signingConfigured ? 4324 : 4325;
   const origin = `http://127.0.0.1:${port}`;
   const server = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "start", "-p", String(port), "-H", "127.0.0.1"], {
     cwd: new URL("..", import.meta.url),
@@ -138,8 +139,8 @@ test("competition open mode skips the code form and transparently authorizes the
       NEXT_TELEMETRY_DISABLED: "1",
       REVIEW_ACCESS_MODE: "open",
       RESEARCH_DEMO_TOKEN: accessCode,
-      REVIEW_SESSION_SECRET: "NOT_A_REAL_SESSION_SECRET_RUNTIME_TEST_ONLY",
-      REVIEW_ACCESS_DEADLINE: "2099-01-01T00:00:00Z",
+      REVIEW_SESSION_SECRET: signingConfigured ? "NOT_A_REAL_SESSION_SECRET_RUNTIME_TEST_ONLY" : "",
+      REVIEW_ACCESS_DEADLINE: "2026-10-31T23:59:59+08:00",
       RESEARCH_APP_ORIGIN: origin,
       MODEL_PROVIDER: "deepseek",
       DEEPSEEK_MODEL: "deepseek-v4-pro",
@@ -160,24 +161,25 @@ test("competition open mode skips the code form and transparently authorizes the
       await delay(250);
     }
     assert.equal(response?.status, 200, logs);
-    assert.match(response.headers.get("set-cookie") ?? "", /beacon_review_access=v2\./);
+    if (signingConfigured) assert.match(response.headers.get("set-cookie") ?? "", /beacon_review_access=v3\./);
+    else assert.equal(response.headers.get("set-cookie"), null);
     assert.doesNotMatch(await response.text(), /内部审验入口/);
 
     const access = await fetch(`${origin}/api/access`);
     assert.deepEqual(await access.json(), {
-      configured: true,
+      configured: signingConfigured,
       mode: "open",
-      session: true,
-      deadline: "2099-01-01T00:00:00.000Z",
+      session: signingConfigured,
+      deadline: null,
       expired: false,
     });
     const directApi = await fetch(`${origin}/api/research-question`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Origin: origin },
+      headers: { "Content-Type": "application/json", Origin: origin, Cookie: "beacon_review_access=stale" },
       body: JSON.stringify({ phase: "invalid" }),
     });
-    assert.equal(directApi.status, 400, "open mode must reach input validation without a login request or provider call");
-    assert.equal((await directApi.json()).code, "CONFIRMATION_REQUIRED");
+    assert.equal(directApi.status, signingConfigured ? 400 : 503);
+    assert.equal((await directApi.json()).code, signingConfigured ? "CONFIRMATION_REQUIRED" : "REVIEW_SESSION_UNAVAILABLE");
     const accessPage = await fetch(`${origin}/access`, { redirect: "manual" });
     assert.equal(accessPage.status, 307);
     assert.equal(new URL(accessPage.headers.get("location"), origin).pathname, "/");
@@ -189,4 +191,7 @@ test("competition open mode skips the code form and transparently authorizes the
       await exited;
     }
   }
-});
+}
+
+test("public pages and guest research sessions work past the private deadline", { timeout: 60000 }, () => checkPublicRuntime(true));
+test("public pages still open when research session signing is unavailable", { timeout: 60000 }, () => checkPublicRuntime(false));

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { REVIEW_ACCESS_COOKIE, REVIEW_ACCESS_DEADLINE_LABEL, hasReviewBearer, hasReviewSession, openReviewAccessConfigured, reviewAccessDeadlineMs, reviewAccessOpen, reviewSessionConfigured, reviewSessionSeconds, reviewSessionValue } from "@/lib/reviewer-access";
+import { REVIEW_ACCESS_COOKIE, REVIEW_ACCESS_DEADLINE_LABEL, hasReviewBearer, hasReviewSession, reviewAccessIsPublic, reviewAccessDeadlineMs, reviewAccessOpen, reviewSessionConfigured, reviewSessionSeconds, reviewSessionValue } from "@/lib/reviewer-access";
 import { readBoundedJson } from "@/lib/request-body";
 import { createAccessLimiter } from "@/lib/review-security";
 
@@ -30,17 +30,19 @@ function response(value: unknown, status = 200) {
 
 export async function GET(request: Request) {
   const accessCode = process.env.RESEARCH_DEMO_TOKEN ?? "";
-  const open = openReviewAccessConfigured(accessCode);
+  const open = reviewAccessIsPublic();
+  const configured = accessCode.length >= 16 && reviewSessionConfigured();
   return response({
-    configured: accessCode.length >= 16 && reviewSessionConfigured(),
+    configured,
     mode: open ? "open" : "code",
-    session: open || await hasReviewSession(request, accessCode),
-    deadline: new Date(reviewAccessDeadlineMs()).toISOString(),
+    session: open ? configured : await hasReviewSession(request, accessCode),
+    deadline: open ? null : new Date(reviewAccessDeadlineMs()).toISOString(),
     expired: !open && !reviewAccessOpen(),
   });
 }
 
 export async function POST(request: Request) {
+  if (reviewAccessIsPublic()) return response({ error: "公开访问无需访问码。" }, 404);
   const accessCode = process.env.RESEARCH_DEMO_TOKEN ?? "";
   if (accessCode.length < 16 || !reviewSessionConfigured()) return response({ error: "审验访问服务尚未配置。" }, 503);
   if (!reviewAccessOpen()) return response({ error: `本轮审验访问已截止（默认截止：${REVIEW_ACCESS_DEADLINE_LABEL}）。` }, 410);

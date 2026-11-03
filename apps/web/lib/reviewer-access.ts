@@ -1,6 +1,7 @@
 export const REVIEW_ACCESS_COOKIE = "beacon_review_access";
 export const REVIEW_ACCESS_DEADLINE_ISO = "2026-10-08T23:59:59+08:00";
 export const REVIEW_ACCESS_DEADLINE_LABEL = "2026 年 10 月 8 日 23:59（北京时间）";
+const PUBLIC_SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 const encoder = new TextEncoder();
 
@@ -34,12 +35,12 @@ export function reviewSessionConfigured(secret = process.env.REVIEW_SESSION_SECR
   return secret.length >= 32;
 }
 
-export function openReviewAccessConfigured(
-  accessCode = process.env.RESEARCH_DEMO_TOKEN ?? "",
-  mode = process.env.REVIEW_ACCESS_MODE?.trim().toLowerCase(),
-  now = Date.now(),
-) {
-  return mode === "open" && accessCode.length >= 16 && reviewSessionConfigured() && reviewAccessOpen(now);
+export function reviewAccessIsPublic(mode = process.env.REVIEW_ACCESS_MODE?.trim().toLowerCase()) {
+  return mode === "open";
+}
+
+export function reviewSessionExpiresAt(now = Date.now()) {
+  return reviewAccessIsPublic() ? now + PUBLIC_SESSION_SECONDS * 1000 : reviewAccessDeadlineMs();
 }
 
 async function sessionSignature(payload: string, accessCode: string, secret: string) {
@@ -49,10 +50,11 @@ async function sessionSignature(payload: string, accessCode: string, secret: str
 
 export async function reviewSessionValue(accessCode: string, now = Date.now()) {
   const secret = process.env.REVIEW_SESSION_SECRET ?? "";
-  const deadline = reviewAccessDeadlineMs();
-  if (!reviewSessionConfigured(secret) || accessCode.length < 16 || !reviewAccessOpen(now, deadline)) throw new Error("REVIEW_SESSION_NOT_CONFIGURED_OR_EXPIRED");
-  // Preserve the owner's Oct 8 access window; expiry is also verified on the server.
-  const payload = `v2.${now}.${deadline}.${hex(crypto.getRandomValues(new Uint8Array(24)).buffer)}`;
+  const expires = reviewSessionExpiresAt(now);
+  if (!reviewSessionConfigured(secret) || accessCode.length < 16 || expires <= now) throw new Error("REVIEW_SESSION_NOT_CONFIGURED_OR_EXPIRED");
+  // An anonymous public session must never be accepted as a private reviewer login.
+  const version = reviewAccessIsPublic() ? "v3" : "v2";
+  const payload = `${version}.${now}.${expires}.${hex(crypto.getRandomValues(new Uint8Array(24)).buffer)}`;
   return `${payload}.${await sessionSignature(payload, accessCode, secret)}`;
 }
 
@@ -64,12 +66,13 @@ function cookieValue(request: Request, name: string) {
 
 export async function hasReviewSession(request: Request, accessCode: string, now = Date.now()) {
   const secret = process.env.REVIEW_SESSION_SECRET ?? "";
-  if (!reviewAccessOpen(now) || accessCode.length < 16 || !reviewSessionConfigured(secret)) return false;
+  if (accessCode.length < 16 || !reviewSessionConfigured(secret)) return false;
   const value = cookieValue(request, REVIEW_ACCESS_COOKIE);
-  if (!/^v2\.[0-9]{13}\.[0-9]{13}\.[a-f0-9]{48}\.[a-f0-9]{64}$/.test(value)) return false;
+  if (!/^v[23]\.[0-9]{13}\.[0-9]{13}\.[a-f0-9]{48}\.[a-f0-9]{64}$/.test(value)) return false;
   const [version, issued, expires, nonce, signature] = value.split(".");
   const iat = Number(issued), exp = Number(expires);
-  if (iat > now || exp < now || exp <= iat || exp > reviewAccessDeadlineMs()) return false;
+  if (version !== (reviewAccessIsPublic() ? "v3" : "v2")) return false;
+  if (iat > now || exp < now || exp <= iat || exp > reviewSessionExpiresAt(iat)) return false;
   return secureEqual(signature, await sessionSignature(`${version}.${issued}.${expires}.${nonce}`, accessCode, secret));
 }
 

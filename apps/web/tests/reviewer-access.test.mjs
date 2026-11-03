@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { REVIEW_ACCESS_COOKIE, REVIEW_ACCESS_DEADLINE_ISO, authorizedReviewer, hasReviewBearer, hasReviewSession, openReviewAccessConfigured, reviewAccessDeadlineMs, reviewAccessOpen, reviewSessionSeconds, reviewSessionValue } from "../lib/reviewer-access.ts";
+import { REVIEW_ACCESS_COOKIE, REVIEW_ACCESS_DEADLINE_ISO, authorizedReviewer, hasReviewBearer, hasReviewSession, reviewAccessDeadlineMs, reviewAccessOpen, reviewSessionOwner, reviewSessionSeconds, reviewSessionValue } from "../lib/reviewer-access.ts";
 
 process.env.REVIEW_SESSION_SECRET = "NOT_A_REAL_SESSION_SECRET_UNIT_TEST_ONLY";
 delete process.env.REVIEW_ACCESS_DEADLINE;
+delete process.env.REVIEW_ACCESS_MODE;
 
 const accessCode = "NOT_A_REAL_ACCESS_CODE_UNIT_TEST_ONLY";
 const beforeDeadline = Date.parse("2026-10-08T15:59:58Z");
@@ -43,16 +44,26 @@ test("short or missing server access codes never authorize", async () => {
   assert.equal(await authorizedReviewer(request, "", beforeDeadline), false);
 });
 
-test("open mode is explicit and fails closed without the existing session controls", () => {
-  assert.equal(openReviewAccessConfigured(accessCode, "open", beforeDeadline), true);
-  assert.equal(openReviewAccessConfigured(accessCode, "code", beforeDeadline), false);
-  assert.equal(openReviewAccessConfigured("short", "open", beforeDeadline), false);
-  assert.equal(openReviewAccessConfigured(accessCode, "open", afterDeadline), false);
-  const secret = process.env.REVIEW_SESSION_SECRET;
+test("public guest sessions outlive the private cutoff, expire individually, and cannot enter private review", async () => {
+  const issuedAt = Date.parse("2026-11-03T00:00:00Z");
+  const request = (value) => new Request("https://example.test", { headers: { cookie: `${REVIEW_ACCESS_COOKIE}=${value}` } });
+  const privateSession = request(await reviewSessionValue(accessCode, beforeDeadline - 1000));
+  process.env.REVIEW_ACCESS_MODE = "open";
+  let guest;
   try {
-    delete process.env.REVIEW_SESSION_SECRET;
-    assert.equal(openReviewAccessConfigured(accessCode, "open", beforeDeadline), false);
-  } finally { process.env.REVIEW_SESSION_SECRET = secret; }
+    guest = request(await reviewSessionValue(accessCode, issuedAt));
+    const otherGuest = request(await reviewSessionValue(accessCode, issuedAt));
+    assert.equal(await hasReviewSession(guest, accessCode, issuedAt + 1000), true);
+    assert.equal(await hasReviewSession(privateSession, accessCode, beforeDeadline), false);
+    assert.equal(await hasReviewSession(guest, accessCode, issuedAt + 31 * 86400000), false);
+    const owner = await reviewSessionOwner(guest, accessCode, issuedAt);
+    assert.match(owner, /^[a-f0-9]{64}$/);
+    assert.notEqual(owner, await reviewSessionOwner(otherGuest, accessCode, issuedAt));
+  } finally { delete process.env.REVIEW_ACCESS_MODE; }
+  process.env.REVIEW_ACCESS_DEADLINE = "2099-01-01T00:00:00Z";
+  try {
+    assert.equal(await hasReviewSession(guest, accessCode, issuedAt), false);
+  } finally { delete process.env.REVIEW_ACCESS_DEADLINE; }
 });
 
 test("signed sessions reject old hashes, expiry tampering, future issue times and key/code rotation", async () => {

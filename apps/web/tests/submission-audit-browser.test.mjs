@@ -101,7 +101,7 @@ async function admit(v) {
   assert.equal(await v.page.locator('input[type="password"]').count(), 0);
   const cookie = (await v.context.cookies()).find(row => row.name === REVIEW_ACCESS_COOKIE);
   assert.ok(cookie); assert.equal(cookie.httpOnly, true); assert.equal(cookie.sameSite, "Strict");
-  assert.match(cookie.value, /^v2\.[0-9]{13}\.[0-9]{13}\.[a-f0-9]{48}\.[a-f0-9]{64}$/);
+  assert.match(cookie.value, /^v3\.[0-9]{13}\.[0-9]{13}\.[a-f0-9]{48}\.[a-f0-9]{64}$/);
   const access = await v.context.request.get(origin + "/api/access");
   assert.equal(access.status(), 200); assert.equal((await access.json()).session, true);
   observation.admission.push({ label: v.label, directHomeStatus: response.status(), loginRequired: false, signedCookieSha256: digest(cookie.value), httpOnly: cookie.httpOnly, sameSite: cookie.sameSite });
