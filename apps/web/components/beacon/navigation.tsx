@@ -1,5 +1,6 @@
 "use client";
 
+import { sitePath } from "@/lib/site-path";
 import { usePathname } from "next/navigation";
 import { CircleHelp, FileSearch, GitCompareArrows, History, House, MessageCircleQuestion, PanelsTopLeft } from "lucide-react";
 import styles from "./suite.module.css";
@@ -14,6 +15,6 @@ const nav = [
   { href: "/", label: "品牌首页", icon: House, n: "↗" },
 ];
 export function BeaconNavigation() {
-  const pathname = usePathname();
-  return <nav aria-label="产品导航" className={styles.nav}>{nav.map(({ href, label, icon: Icon, n }) => <a key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={styles.navLink}><Icon aria-hidden="true" />{label}<small>{n}</small></a>)}</nav>;
+  const pathname = usePathname().replace(/\/$/, "") || "/";
+  return <nav aria-label="产品导航" className={styles.nav}>{nav.map(({ href, label, icon: Icon, n }) => <a key={href} href={sitePath(href)} aria-current={pathname === href ? "page" : undefined} className={styles.navLink}><Icon aria-hidden="true" />{label}<small>{n}</small></a>)}</nav>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { isShowcase, sitePath } from "@/lib/site-path";
 import { PDF_LIMITS, validatePdfFile, validatePdfHeader, validatePdfResources } from "@/lib/pdf-import";
 
 import { type ChangeEvent, type DragEvent, useMemo, useRef, useState } from "react";
@@ -108,7 +109,7 @@ type PdfExtraction = {
 async function extractPdfItems(file: File): Promise<PdfExtraction> {
   const pdfjs = await import("pdfjs-dist/build/pdf.mjs");
   // Served from the same locked pdfjs-dist package by prepare-pdf-worker.mjs.
-  pdfjs.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.mjs";
+  pdfjs.GlobalWorkerOptions.workerSrc = sitePath("/vendor/pdfjs/pdf.worker.min.mjs");
   const buffer = await file.arrayBuffer();
   const sha256 = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const data = new Uint8Array(buffer);
@@ -446,6 +447,7 @@ export function UpdateWorkflow() {
               {sourceRecords.map((record) => <SelectItem key={record.sourceId} value={record.sourceId}>{record.sourceId} · {record.period} · {record.useStatus === "regression-only" ? "回归演示" : "研究更新"}</SelectItem>)}
             </SelectContent>
           </Select>
+          {isShowcase && <a className="text-sm underline" href={selectedRecord.url} target="_blank" rel="noreferrer">打开所选材料的官方 PDF ↗</a>}
           <p className="text-sm text-slate-400">{workspace === "regression" ? "回归演示使用独立版本库，不写入研究版本库。" : "上传 PDF 内的公司和期间须与材料记录一致。"}</p>
         </div>
         <div className="mt-5">
@@ -810,9 +812,9 @@ export function UpdateWorkflow() {
                 >
                   <RotateCcw /> 开始下一次更新
                 </Button>
-                <a href={returnTo ?? MATERIAL_RETURN_TO.split('?')[0]} className="mt-3 flex min-h-10 items-center justify-center underline">{returnTo ? '返回并继续研究' : '继续研究'} <ArrowRight className="size-4" /></a>
+                <a href={sitePath(returnTo ?? MATERIAL_RETURN_TO.split('?')[0])} className="mt-3 flex min-h-10 items-center justify-center underline">{returnTo ? '返回并继续研究' : '继续研究'} <ArrowRight className="size-4" /></a>
                 <p className="mt-2 text-sm text-slate-400">返回仅恢复本机问题与匹配的任务草稿，不自动规划、执行或调用模型。</p>
-                <a href="/versions" className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-4 text-sm text-slate-200 transition-colors hover:bg-white/[0.07] hover:text-white">
+                <a href={sitePath("/versions")} className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-4 text-sm text-slate-200 transition-colors hover:bg-white/[0.07] hover:text-white">
                   查看版本与审核记录 <ArrowRight className="size-4" />
                 </a>
               </div>

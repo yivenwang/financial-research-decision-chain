@@ -46,6 +46,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ChainResultPanel } from "@/components/research/chain-result-panel";
+import { isShowcase } from "@/lib/site-path";
 import { MemoPanel } from "@/components/research/memo-panel";
 
 function formatDate(value: string) {
@@ -406,7 +407,7 @@ export function VersionHistory() {
             )}
           </article>
 
-          {selectedVersion.chain && <MemoPanel key={`${workspace}:${selectedVersion.versionId}`} version={selectedVersion} workspace={workspace} />}
+          {!isShowcase && selectedVersion.chain && <MemoPanel key={`${workspace}:${selectedVersion.versionId}`} version={selectedVersion} workspace={workspace} />}
 
           <article className="research-panel">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

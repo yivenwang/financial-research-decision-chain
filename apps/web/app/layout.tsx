@@ -1,3 +1,4 @@
+import { sitePath } from "@/lib/site-path";
 import type { Metadata } from "next";
 import "./globals.css";
 
@@ -8,8 +9,8 @@ export const metadata: Metadata = {
     "codex-preview": "development",
   },
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: sitePath("/favicon.svg"),
+    shortcut: sitePath("/favicon.svg"),
   },
   robots: { index: false, follow: false, nocache: true },
 };
