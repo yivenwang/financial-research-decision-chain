@@ -1,0 +1,102 @@
+name: Beacon portfolio
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'lib/**'
+      - 'docs/demo/**'
+      - 'docs/step19-20261016/existing-live-verified.json'
+      - '.github/workflows/portfolio-pages.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  BEACON_BASE_PATH: /${{ github.event.repository.name }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:showcase
+      - name: Exercise the static export under its real repository path
+        env:
+          BEACON_EXPECT_COMMIT: ${{ github.sha }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-package-lock --no-save --no-audit --no-fund playwright@1.62.1
+          export PLAYWRIGHT_PACKAGE_PATH="$RUNNER_TEMP/browser/node_modules/playwright"
+          node "$PLAYWRIGHT_PACKAGE_PATH/cli.js" install --with-deps chromium
+          mkdir "$RUNNER_TEMP/preview"
+          ln -s "$PWD/showcase/out" "$RUNNER_TEMP/preview$BEACON_BASE_PATH"
+          python3 -m http.server 4179 --bind 127.0.0.1 --directory "$RUNNER_TEMP/preview" > "$RUNNER_TEMP/preview.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          export BEACON_SHOWCASE_URL="http://127.0.0.1:4179$BEACON_BASE_PATH/"
+          curl --retry 5 --retry-connrefused --fail --silent "${BEACON_SHOWCASE_URL}release.json"
+          npm run test:showcase
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: apps/web/showcase/out
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: beacon-github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    outputs:
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the tested artifact
+        id: publish
+        uses: actions/deploy-pages@v4
+
+  live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BEACON_SHOWCASE_URL: ${{ needs.deploy.outputs.url }}
+      BEACON_EXPECT_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify published commit and exercise the registered report on HTTPS
+        working-directory: apps/web
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-package-lock --no-save --no-audit --no-fund playwright@1.62.1
+          export PLAYWRIGHT_PACKAGE_PATH="$RUNNER_TEMP/browser/node_modules/playwright"
+          node "$PLAYWRIGHT_PACKAGE_PATH/cli.js" install --with-deps chromium
+          export BEACON_S05_PDF="$RUNNER_TEMP/S-05.pdf"
+          for url in 'https://static.cninfo.com.cn/finalpage/2026-04-30/1225260221.PDF' 'https://pdf.dfcfw.com/pdf/H2_AN202604291821773803_1.pdf'; do
+            if curl --fail --silent --show-error --location --max-time 25 "$url" -o "$BEACON_S05_PDF" && echo "88d2ab7c603a94b7e0943ef07e219235ee59b9048e1dfa8e38bd6ebac99b6d03  $BEACON_S05_PDF" | sha256sum --check --status; then break; fi
+          done
+          npm run test:showcase

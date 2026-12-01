@@ -1,5 +1,9 @@
 # Beacon｜研灯
 
+**[打开 Beacon 展示站](https://yivenwang.github.io/financial-research-decision-chain/)** · [真实问答与备忘录回放](https://yivenwang.github.io/financial-research-decision-chain/questions/) · [复现、部署与恢复](docs/PORTFOLIO_HOSTING.md)
+
+从安克创新一季报出发，在浏览器中核验材料、复算并保存研究版本，再导出或回滚。公开站提供三条真实问答和三份备忘录原稿与修订回放。完整 Node 应用支持由部署者配置实时生成。
+
 [2026-10-09 人工审验后二次技术审计与上线前检查](docs/REVIEWER_AUDIT_ROUND_2.md)
 让变化被看见，让影响被理解，让决策有据可循。
 
@@ -85,14 +89,14 @@ flowchart LR
 ```bash
 cd apps/web
 npm ci
-cp .env.example .env.local
-npm run dev
+npm run build
+npm run preview:local
 ```
 
-开发页面默认位于：
+本机免码预览地址为
 
 ```text
-http://localhost:3000
+http://127.0.0.1:3000
 ```
 
 运行确定性测试 / 构建：

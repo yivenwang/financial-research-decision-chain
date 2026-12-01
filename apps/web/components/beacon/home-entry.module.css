@@ -7,7 +7,7 @@
 .skip { position:absolute; z-index:100; left:24px; top:16px; transform:translateY(-180%); padding:10px 14px; border-radius:6px; background:#fff; color:#071b36; opacity:0; }
 .skip:focus { transform:none; opacity:1; }
 
-.heroFrame { min-height:790px; color:#fff; background-image:linear-gradient(90deg,#061a32f5 0%,#071b36df 33%,#071b367d 57%,#071b361c 78%),linear-gradient(0deg,#06162de8 0%,transparent 38%),url("/assets/beacon/lighthouse-hero-v2.webp"); background-position:center; background-size:cover; }
+.heroFrame { min-height:790px; color:#fff; background-image:linear-gradient(90deg,#061a32f5 0%,#071b36df 33%,#071b367d 57%,#071b361c 78%),linear-gradient(0deg,#06162de8 0%,transparent 38%),url("../../public/assets/beacon/lighthouse-hero-v2.webp"); background-position:center; background-size:cover; }
 .header { max-width:1500px; width:calc(100% - 112px); height:88px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:30px; border-bottom:1px solid #ffffff21; position:relative; z-index:3; }
 .brand { display:flex; align-items:center; gap:11px; color:#fff; }
 .brandMark { width:40px; height:40px; flex:none; filter:drop-shadow(0 0 12px #f6c76a30); }
@@ -168,3 +168,9 @@
   .footer span { margin-left:3px; font-size:8px; }
 }
 @media(prefers-reduced-motion:reduce) { .page *, .page *::before, .page *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+
+.demoTitle { margin:0 0 5px; color:#fff; font-size:clamp(16px,2vw,21px); line-height:1.55; }
+.demoIntro { color:#c5d3df; font-size:14px; line-height:1.7; }
+.demoLinks { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:15px; }
+.demoLinks a { display:inline-flex; gap:7px; align-items:center; color:#dfefff; font-weight:600; font-size:14px; }
+.demoLinks a:first-child { border-radius:6px; background:#1762cb; padding:9px 14px; color:white; }

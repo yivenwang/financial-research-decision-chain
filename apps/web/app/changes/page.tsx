@@ -1,10 +1,11 @@
+import { sitePath } from "@/lib/site-path";
 import { BeaconShell } from "@/components/beacon/shell";
 import styles from "@/components/beacon/legacy-light.module.css";
 import { UpdateWorkflow } from "@/components/research/update-workflow";
 import type { Metadata } from "next";
 import suite from "@/components/beacon/suite.module.css";
 
-export const metadata: Metadata = { title: "变更审核 · Beacon｜研灯", icons: { icon: "/beacon-mark.svg" } };
+export const metadata: Metadata = { title: "变更审核 · Beacon｜研灯", icons: { icon: sitePath("/beacon-mark.svg") } };
 
 export default function ChangesPage() {
   return (

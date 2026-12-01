@@ -6,7 +6,6 @@
 | --- | --- | --- | --- | --- |
 | @base-ui/react | 1.7.0 | MIT | [npm 包](https://www.npmjs.com/package/@base-ui/react) | 应用/继承 UI 依赖；实际调用以源码为准 |
 | @cloudflare/vite-plugin | 1.37.1 | MIT | [npm 包](https://www.npmjs.com/package/@cloudflare/vite-plugin) | 开发/构建声明；不表示部署启用 |
-| @hookform/resolvers | 5.7.1 | MIT | [npm 包](https://www.npmjs.com/package/@hookform/resolvers) | 应用/继承 UI 依赖；实际调用以源码为准 |
 | @shadcn/react | 0.3.0 | MIT | [npm 包](https://www.npmjs.com/package/@shadcn/react) | 应用/继承 UI 依赖；实际调用以源码为准 |
 | @tailwindcss/postcss | 4.2.1 | MIT | [npm 包](https://www.npmjs.com/package/@tailwindcss/postcss) | 开发/构建声明；不表示部署启用 |
 | @types/node | 22.19.19 | MIT | [npm 包](https://www.npmjs.com/package/@types/node) | 开发/构建声明；不表示部署启用 |
@@ -23,10 +22,10 @@
 | drizzle-orm | 0.45.2 | Apache-2.0 | [npm 包](https://www.npmjs.com/package/drizzle-orm) | 应用/继承 UI 依赖；实际调用以源码为准 |
 | embla-carousel-react | 8.6.0 | MIT | [npm 包](https://www.npmjs.com/package/embla-carousel-react) | 应用/继承 UI 依赖；实际调用以源码为准 |
 | eslint | 9.39.4 | MIT | [npm 包](https://www.npmjs.com/package/eslint) | 开发/构建声明；不表示部署启用 |
-| eslint-config-next | 16.3.8 | MIT | [npm 包](https://www.npmjs.com/package/eslint-config-next) | 开发/构建声明；不表示部署启用 |
+| eslint-config-next | 16.4.6 | MIT | [npm 包](https://www.npmjs.com/package/eslint-config-next) | 开发/构建声明；不表示部署启用 |
 | input-otp | 1.4.2 | MIT | [npm 包](https://www.npmjs.com/package/input-otp) | 应用/继承 UI 依赖；实际调用以源码为准 |
 | lucide-react | 1.31.0 | ISC | [npm 包](https://www.npmjs.com/package/lucide-react) | 应用/继承 UI 依赖；实际调用以源码为准 |
-| next | 16.3.8 | MIT | [npm 包](https://www.npmjs.com/package/next) | 应用/继承 UI 依赖；实际调用以源码为准 |
+| next | 16.4.6 | MIT | [npm 包](https://www.npmjs.com/package/next) | 应用/继承 UI 依赖；实际调用以源码为准 |
 | next-themes | 0.4.6 | MIT | [npm 包](https://www.npmjs.com/package/next-themes) | 应用/继承 UI 依赖；实际调用以源码为准 |
 | pdfjs-dist | 6.3.289 | Apache-2.0 | [npm 包](https://www.npmjs.com/package/pdfjs-dist) | 应用/继承 UI 依赖；实际调用以源码为准 |
 | radix-ui | 1.6.7 | MIT | [npm 包](https://www.npmjs.com/package/radix-ui) | 应用/继承 UI 依赖；实际调用以源码为准 |
@@ -46,7 +45,6 @@
 | vinext | 1.0.0-beta.5 | MIT | [npm 包](https://www.npmjs.com/package/vinext) | 开发/构建声明；不表示部署启用 |
 | vite | 8.0.13 | MIT | [npm 包](https://www.npmjs.com/package/vite) | 开发/构建声明；不表示部署启用 |
 | wrangler | 4.92.0 | MIT OR Apache-2.0 | [npm 包](https://www.npmjs.com/package/wrangler) | 开发/构建声明；不表示部署启用 |
-| zod | 3.25.76 | MIT | [npm 包](https://www.npmjs.com/package/zod) | 应用/继承 UI 依赖；实际调用以源码为准 |
 
 核心实际用途：Next.js 为应用与服务端路由，React 为界面，pdfjs-dist 为 PDF 文本/坐标解析，TypeScript 为类型与构建。Playwright 1.62.1 由 CI 单独安装用于浏览器验收，不是生产模型。工具版本与用法见工作流。
 

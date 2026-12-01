@@ -1,8 +1,9 @@
+import { sitePath } from "@/lib/site-path";
 import type { Metadata } from "next";
 import { BeaconShell } from "@/components/beacon/shell";
 import { WorkspaceDashboard } from "@/components/beacon/workspace-dashboard";
 
-export const metadata: Metadata = { title: "研究工作台 · Beacon｜研灯", icons: { icon: "/beacon-mark.svg" } };
+export const metadata: Metadata = { title: "研究工作台 · Beacon｜研灯", icons: { icon: sitePath("/beacon-mark.svg") } };
 
 export default function WorkspacePage() {
   return (

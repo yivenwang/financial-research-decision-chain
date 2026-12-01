@@ -1,3 +1,4 @@
+import { sitePath } from "@/lib/site-path";
 import { BeaconShell } from "@/components/beacon/shell";
 import { ArrowUpRight, FileText } from "lucide-react";
 import type { Metadata } from "next";
@@ -5,7 +6,7 @@ import { getSourceRecord } from "@/lib/source-records";
 import { CurrentEvidence } from "@/components/beacon/current-evidence";
 import styles from "@/components/beacon/suite.module.css";
 
-export const metadata: Metadata = { title: "证据核验 · Beacon｜研灯", icons: { icon: "/beacon-mark.svg" } };
+export const metadata: Metadata = { title: "证据核验 · Beacon｜研灯", icons: { icon: sitePath("/beacon-mark.svg") } };
 const items = [
   { id: "E-105", label: "归母净利润", value: "4.72 亿元", change: "同比 -4.87%", location: "P2", kind: "反证", note: "表面利润下降，不能被删除；必须与调整项共同解释。" },
   { id: "E-106", label: "扣非归母净利润", value: "5.47 亿元", change: "同比 +24.39%", location: "P2", kind: "支持", note: "支持核心经营表现强于归母净利润表面读数。" },

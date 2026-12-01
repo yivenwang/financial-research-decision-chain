@@ -1,5 +1,6 @@
 "use client";
 
+import { isShowcase, sitePath } from "@/lib/site-path";
 import { AlertTriangle, ArrowRight, ArrowUpRight, CheckCircle2, FileSearch, Fingerprint, GitCompareArrows, History, MessageCircleQuestion, ShieldAlert, Telescope } from "lucide-react";
 import { getSourceRecord } from "@/lib/source-records";
 import { dashboardPresentation, metricTone } from "@/lib/dashboard-presentation";
@@ -8,7 +9,7 @@ import { useCurrentResearch } from "./use-current-research";
 import styles from "./suite.module.css";
 
 const tasks = [
-  { href: "/questions", label: "提出研究问题", detail: "确认范围和研究任务后再执行", icon: MessageCircleQuestion },
+  { href: "/questions", label: isShowcase ? "回放研究问答" : "提出研究问题", detail: isShowcase ? "检查历史回答、证据与限制" : "确认范围和研究任务后再执行", icon: MessageCircleQuestion },
   { href: "/changes", label: "处理材料变化", detail: "上传、审核证据、保存新版本", icon: GitCompareArrows },
   { href: "/evidence", label: "核查证据来源", detail: "回到页码、数值、审核和反证", icon: FileSearch },
   { href: "/versions", label: "检查版本历史", detail: "查看审核、导出与回滚记录", icon: History },
@@ -37,7 +38,7 @@ export function WorkspaceDashboard() {
 
     {current.kind === "empty" && <section className={styles.panel + " " + styles.empty + " " + styles.emptyWorkspace}>
       <div className={styles.emptyBeacon}><Telescope aria-hidden="true" /></div>
-      <div><p className={styles.eyebrow}>QUESTION FIRST · RESEARCH WORKSPACE</p><h2>从一个问题，建立持续更新的研究状态。</h2><p>当前浏览器只有 V-01 基线，尚无材料更新。先提出问题，或导入已登记材料；系统将在有证据后生成变化、影响和待审核项。</p><div className={styles.actions}><a href="/questions" className={styles.primary}>提出研究问题 <ArrowRight size={14} /></a><a href="/changes" className={styles.secondary}>导入研究材料 <ArrowUpRight size={14} /></a></div></div>
+      <div><p className={styles.eyebrow}>QUESTION FIRST · RESEARCH WORKSPACE</p><h2>从一个问题，建立持续更新的研究状态。</h2><p>当前浏览器只有 V-01 基线，尚无材料更新。{isShowcase ? "可先回看真实研究问答，或导入材料，核对变化并保存自己的版本。" : "先提出问题，或导入已登记材料；系统将在有证据后生成变化、影响和待审核项。"}</p><div className={styles.actions}><a href={sitePath("/questions")} className={styles.primary}>{isShowcase ? "回放研究问答" : "提出研究问题"} <ArrowRight size={14} /></a><a href={sitePath("/changes")} className={styles.secondary}>导入研究材料 <ArrowUpRight size={14} /></a></div></div>
       <ol className={styles.emptyFlow}><li><span>01</span><div><strong>Ask</strong><small>明确问题</small></div></li><li><span>02</span><div><strong>Diff</strong><small>识别变化</small></div></li><li><span>03</span><div><strong>Impact</strong><small>传播影响</small></div></li><li><span>04</span><div><strong>Review</strong><small>人工提交</small></div></li></ol>
     </section>}
 
@@ -52,7 +53,7 @@ export function WorkspaceDashboard() {
             <span className={styles.microLabel}>DECISION SNAPSHOT</span>
             <h2>{presentation.title}</h2>
             <p>{presentation.description}</p>
-            <div className={styles.actions}><a className={styles.primary} href={presentation.next.href}>{presentation.next.action} <ArrowRight size={14} /></a><a className={styles.secondary} href="/evidence">核查证据 <FileSearch size={14} /></a></div>
+            <div className={styles.actions}><a className={styles.primary} href={sitePath(presentation.next.href)}>{presentation.next.action} <ArrowRight size={14} /></a><a className={styles.secondary} href={sitePath("/evidence")}>核查证据 <FileSearch size={14} /></a></div>
           </div>
           <div className={styles.keyMetrics} aria-label="关键指标">
             <Metric label={attributable?.label ?? "归母净利润"} value={percent(attributable)} tone={metricTone(attributable)} meta={attributable?.location ?? "等待证据"} />
@@ -65,7 +66,7 @@ export function WorkspaceDashboard() {
       <div className={styles.workspaceGrid}>
         <div className={styles.workspaceMain}>
           <section className={styles.panel}>
-            <div className={styles.panelTitle}><div><p className={styles.microLabel}>WHAT CHANGED</p><h2>变化不是一个数字，而是一组相互约束的信号</h2></div><a href="/changes">查看 Change Set <ArrowUpRight size={13} /></a></div>
+            <div className={styles.panelTitle}><div><p className={styles.microLabel}>WHAT CHANGED</p><h2>变化不是一个数字，而是一组相互约束的信号</h2></div><a href={sitePath("/changes")}>查看 Change Set <ArrowUpRight size={13} /></a></div>
             <div className={styles.changeList}>
               {[attributable, adjusted, nonRecurring].filter(Boolean).map(item => <div key={item!.id} className={styles.changeRow}><span className={item!.direction === "反证" ? styles.signalNegative : item!.direction === "支持" ? styles.signalPositive : undefined}>{item!.direction}</span><div><strong>{item!.label}</strong><small>{item!.location} · {item!.reviewStatus === "accepted" ? "人工已核对" : "待核对"}</small></div><b>{item!.changePct == null ? item!.valueMn.toFixed(2) + " mn" : percent(item!)}</b></div>)}
             </div>
@@ -99,7 +100,7 @@ export function WorkspaceDashboard() {
 
         <aside className={styles.workspaceAside}>
           <section className={styles.panel + " " + styles.inspectorCard} aria-label="Evidence Inspector">
-            <div className={styles.panelTitle}><div><p className={styles.microLabel}>EVIDENCE INSPECTOR</p><h2>关键证据</h2></div><a href="/evidence">全部证据 <ArrowUpRight size={13} /></a></div>
+            <div className={styles.panelTitle}><div><p className={styles.microLabel}>EVIDENCE INSPECTOR</p><h2>关键证据</h2></div><a href={sitePath("/evidence")}>全部证据 <ArrowUpRight size={13} /></a></div>
             {selected ? <>
               <span className={styles.evidenceTag}>{selected.id} · {selected.reviewStatus === "accepted" ? "VERIFIED" : "REVIEW"}</span>
               <h3>{selected.label}</h3>
@@ -111,14 +112,14 @@ export function WorkspaceDashboard() {
 
           <section className={styles.reviewCard}>
             <div><p className={styles.microLabel}>REVIEW QUEUE</p><strong>{presentation.tasks.length}</strong><span>项需要人处理</span></div>
-            <ul>{presentation.tasks.map(task => <li key={task.id}><ShieldAlert size={14} /><div><strong>{task.label}</strong><p>{task.status} · {task.reason}</p><p>负责人类型：{task.owner}</p><a href={task.href}>{task.action} <ArrowRight size={14} /></a></div></li>)}</ul>
+            <ul>{presentation.tasks.map(task => <li key={task.id}><ShieldAlert size={14} /><div><strong>{task.label}</strong><p>{task.status} · {task.reason}</p><p>负责人类型：{task.owner}</p><a href={sitePath(task.href)}>{task.action} <ArrowRight size={14} /></a></div></li>)}</ul>
             {!presentation.tasks.length && <p>当前队列无待处理项；研究草稿仍需人工核对。</p>}
           </section>
         </aside>
       </div>
     </>}
 
-    <section><div className={styles.panelTitle}><h2>继续你的研究</h2><span>四个任务，共享同一研究状态</span></div><div className={styles.tasks} aria-label="研究任务">{tasks.map(({ href, label, detail, icon: Icon }, i) => <a key={href} href={href} className={styles.task}><div><Icon size={19} aria-hidden="true" /><span>0{i + 1}</span></div><h3>{label}</h3><p>{detail}</p><ArrowRight size={15} aria-hidden="true" /></a>)}</div></section>
+    <section><div className={styles.panelTitle}><h2>继续你的研究</h2><span>四个任务，共享同一研究状态</span></div><div className={styles.tasks} aria-label="研究任务">{tasks.map(({ href, label, detail, icon: Icon }, i) => <a key={href} href={sitePath(href)} className={styles.task}><div><Icon size={19} aria-hidden="true" /><span>0{i + 1}</span></div><h3>{label}</h3><p>{detail}</p><ArrowRight size={15} aria-hidden="true" /></a>)}</div></section>
   </div>;
 }
 

@@ -1,5 +1,9 @@
 # Beacon｜研灯 — Financial Research Decision Chain
 
+**[Try Beacon](https://yivenwang.github.io/financial-research-decision-chain/)** · [Replay real research cases](https://yivenwang.github.io/financial-research-decision-chain/questions/) · [Reproduce or self-host](docs/PORTFOLIO_HOSTING.md)
+
+Review an Anker filing, trace evidence into a calculation, and save, export or roll back a research version in your browser. The public site includes three archived model answers and three original/revised memos. The full Node application supports operator-configured live generation.
+
 [PR #35 会话隔离与备份恢复 RC](docs/PR35_SESSION_RECOVERY_RC.md)
 
 [2026-10-09 人工审验后二次技术审计与上线前检查](docs/REVIEWER_AUDIT_ROUND_2.md)
@@ -83,11 +87,11 @@ Current CI baseline: Node.js 22.16.0 or a compatible Node 22 release.
 ```bash
 cd apps/web
 npm ci
-cp .env.example .env.local
-npm run dev
+npm run build
+npm run preview:local
 ```
 
-The development page is available at `http://localhost:3000`.
+Open `http://127.0.0.1:3000` for a local guest preview with no provider credentials.
 
 To run the deterministic test/build path:
 
